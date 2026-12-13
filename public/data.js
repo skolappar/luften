@@ -9,7 +9,7 @@
       namn: 'Luften vi andas',
       scen: 'blandning',
       intro: 'Nivå 1. Luften vi andas. Vad finns i luften?',
-      fel1: 'Inte riktigt. Titta på cirkeln: den största biten är en gas som nästan alla andra gaser gömmer sig i.',
+      fel1: 'Inte riktigt. Titta på cirkeln och läs frågan en gång till.',
       uppgifter: [
         { q: 'Vilken gas finns det mest av i luften?', svar: ['Kväve', 'Syre', 'Koldioxid'], ratt: 0,
           bra: 'Rätt! Ungefär 78 av 100 delar luft är kväve. Det är den vanligaste gasen i luften omkring oss.',
@@ -36,7 +36,7 @@
       uppgifter: [
         { q: 'Vad behöver ett ljus för att brinna?', svar: ['Syre', 'Kväve', 'Koldioxid'], ratt: 0,
           bra: 'Rätt! Eld behöver syre. Därför slocknar ljuset när syret under glaset tar slut.',
-          fel2: 'Eld behöver syre. Kväve och koldioxid släcker lågan i stället.' },
+          fel2: 'Eld behöver syre. Kväve och koldioxid hjälper inte lågan att brinna.' },
         { q: 'Vad händer med ett brinnande ljus som ställs under ett glas?', svar: ['Det slocknar när syret tar slut', 'Det brinner starkare och starkare', 'Det brinner för alltid'], ratt: 0,
           bra: 'Rätt! Lågan använder syret i glaset, och när syret är slut slocknar den. Vattnet stiger en bit upp i glaset.',
           fel2: 'Ljuset slocknar när syret under glaset är förbrukat. Det finns bara en begränsad mängd luft där inne.' },
@@ -65,7 +65,7 @@
           fel2: 'Växten släpper ut syre. Koldioxiden tar den upp i stället.' },
         { q: 'Varför sägs skogen vara viktig för luften?', svar: ['Träden bildar syre och tar upp koldioxid', 'Träden bildar kväve', 'Träden tar upp allt syre'], ratt: 0,
           bra: 'Rätt! Träden tar upp koldioxid och bildar syre. Samtidigt binder de kolet i stammen under lång tid.',
-          fel2: 'Träden tar upp koldioxid och bildar syre. De tar inte upp syre hela dagen – det gör de mest på natten.' },
+          fel2: 'Träden tar upp koldioxid och bildar syre. De använder lite syre själva, men i solljus bildar de mycket mer än de gör av med.' },
         { q: 'Vad händer med syret när bensin brinner i en bilmotor?', svar: ['Syret används och det bildas koldioxid', 'Syret blir fler', 'Syret förvandlas till kväve'], ratt: 0,
           bra: 'Rätt! Bensin reagerar med syre och bildar koldioxid och vattenånga. Därför blir luften sämre där många bilar kör.',
           fel2: 'Syret används när bensinen brinner, och det bildas koldioxid. Syre blir inte fler av förbränning.' },

@@ -49,8 +49,11 @@ function rita(w, h) {
 
 /* Nivå 1: luftens sammansättning som en cirkel med tre delar. */
 function ritaBlandning(w, h) {
-  const r = Math.min(w * 0.30, h * 0.40);
-  const cx = w * 0.40, cy = h * 0.52;
+  /* narrow canvas: the pie on top and the legend under it; wide: legend to the right */
+  const smal = w < 480;
+  const radH = Math.max(28, Math.min(52, h * 0.14));
+  const r = smal ? Math.min(w * 0.40, (h - radH * 3 - 40) * 0.46) : Math.min(w * 0.30, h * 0.40);
+  const cx = smal ? w / 2 : w * 0.40, cy = smal ? r + 34 : h * 0.52;
   const delar = [
     { andel: 0.78, farg: '#7FA8C9', namn: 'Kväve', siffra: '78' },
     { andel: 0.21, farg: '#2B6E8C', namn: 'Syre', siffra: '21' },
@@ -66,32 +69,33 @@ function ritaBlandning(w, h) {
     ctx.fillStyle = d.farg;
     ctx.fill();
     ctx.strokeStyle = '#FBF7EF'; ctx.lineWidth = 3; ctx.stroke();
+    d.mitt = (start + slut) / 2;
     start = slut;
   });
   /* ring runt cirkeln */
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.strokeStyle = '#2C2A26'; ctx.lineWidth = 2; ctx.stroke();
-
-  /* text inne i de stora bitarna */
-  ctx.fillStyle = '#fff';
-  ctx.font = '700 ' + Math.round(Math.min(r * 0.30, 34)) + 'px system-ui, sans-serif';
+  /* each number in its own slice (the 1 % slice is too thin: its number sits just outside) */
+  ctx.font = '700 ' + Math.max(14, Math.round(Math.min(r * 0.30, 34))) + 'px system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('78', cx - r * 0.34, cy - r * 0.30);
-  ctx.fillText('21', cx + r * 0.42, cy + r * 0.26);
-  ctx.fillText('1', cx + r * 0.34, cy + r * 0.86);
-
-  /* förklaring till höger */
-  const lx = w * 0.74, ly = cy - r * 0.62;
+  delar.forEach(function (d) {
+    const ute = d.andel < 0.05;
+    const rr = ute ? r + Math.max(14, r * 0.16) : r * 0.58;
+    ctx.fillStyle = ute ? '#2C2A26' : '#fff';
+    ctx.fillText(d.siffra, cx + Math.cos(d.mitt) * rr, cy + Math.sin(d.mitt) * rr);
+  });
+  /* förklaring */
+  const lx = smal ? Math.max(12, cx - 70) : w * 0.74;
+  const ly = smal ? cy + r + 18 + radH * 0.5 : cy - r * 0.62;
   ctx.textAlign = 'left';
   delar.forEach(function (d, k) {
-    const y = ly + k * Math.min(52, h * 0.14);
+    const y = ly + k * radH;
     ctx.fillStyle = d.farg;
     ctx.beginPath(); ctx.arc(lx, y, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#2C2A26';
-    ctx.font = '600 ' + Math.round(Math.min(w * 0.028, 22)) + 'px system-ui, sans-serif';
+    ctx.font = '600 ' + Math.max(14, Math.round(Math.min(w * 0.028, 22))) + 'px system-ui, sans-serif';
     ctx.fillText(d.namn + '  ' + d.siffra + ' %', lx + 18, y);
   });
-
   /* luftbubblor som rör sig stillsamt – ren dekoration */
   ctx.fillStyle = 'rgba(43,110,140,.20)';
   for (let k = 0; k < 10; k += 1) {
@@ -197,30 +201,36 @@ function ritaLungan(w, h) {
   /* mark */
   ctx.fillStyle = '#C9D8B8';
   ctx.fillRect(0, mark, w, h - mark);
-  /* träd */
-  const tx = w * 0.36;
-  ctx.strokeStyle = '#8A5A33'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+  /* träd (scaled down on a narrow canvas so the tree and the lungs never overlap) */
+  const s = Math.max(0.45, Math.min(1, w / 520, h / 380));
+  const tx = w * (w < 360 ? 0.28 : 0.36);
+  ctx.strokeStyle = '#8A5A33'; ctx.lineWidth = Math.max(7, 14 * s); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(tx, mark); ctx.lineTo(tx, h * 0.42); ctx.stroke();
   ctx.fillStyle = '#6FA35A';
   [[-46, 0.36, 40], [40, 0.32, 44], [0, 0.24, 48]].forEach(function (p) {
-    ctx.beginPath(); ctx.arc(tx + p[0], h * p[1], p[2], 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx + p[0] * s, h * p[1], p[2] * s, 0, Math.PI * 2); ctx.fill();
   });
   /* lungor */
-  const px = w * 0.76, py = h * 0.44;
+  const px = w * 0.76, py = h * (w < 360 ? 0.62 : 0.44);
   ctx.fillStyle = '#E9A9A2';
   [[-1, 0], [1, 0]].forEach(function (p) {
     ctx.beginPath();
-    ctx.ellipse(px + p[0] * 30, py, 26, 46, p[0] * 0.18, 0, Math.PI * 2);
+    ctx.ellipse(px + p[0] * 30 * s, py, 26 * s, 46 * s, p[0] * 0.18, 0, Math.PI * 2);
     ctx.fill();
   });
   ctx.fillStyle = '#C97F76';
-  ctx.fillRect(px - 5, py - 40, 10, 30);
+  ctx.fillRect(px - 5 * s, py - 40 * s, 10 * s, 30 * s);
   /* luftrör */
-  ctx.strokeStyle = '#C97F76'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(px, py - 40); ctx.lineTo(px, py - 70); ctx.stroke();
-
-  /* pilar: koldioxid in mot trädet, syre ut från trädet */
-  function pil(x1, y1, x2, y2, farg, text) {
+  ctx.strokeStyle = '#C97F76'; ctx.lineWidth = Math.max(4, 7 * s);
+  ctx.beginPath(); ctx.moveTo(px, py - 40 * s); ctx.lineTo(px, py - 70 * s); ctx.stroke();
+  /* two separate lanes between the crown and the lungs: oxygen to the lungs, carbon dioxide to the tree */
+  const kx = tx + 20 * s, ky = h * 0.28, lx = px, lyy = py - 78 * s;
+  const len = Math.hypot(lx - kx, lyy - ky) || 1;
+  const ux = (lx - kx) / len, uy = (lyy - ky) / len, nx = -uy, ny = ux;
+  const ax = kx + ux * 52 * s, ay = ky + uy * 52 * s, bx = lx - ux * 8, by = lyy - uy * 8;
+  const fs = Math.max(13, Math.round(Math.min(w * 0.03, 20)));
+  const d = Math.max(8, 12 * s);
+  function pil(x1, y1, x2, y2, farg, text, sida) {
     ctx.strokeStyle = farg; ctx.fillStyle = farg; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     const a = Math.atan2(y2 - y1, x2 - x1);
@@ -229,18 +239,17 @@ function ritaLungan(w, h) {
     ctx.lineTo(x2 - Math.cos(a - 0.4) * 14, y2 - Math.sin(a - 0.4) * 14);
     ctx.lineTo(x2 - Math.cos(a + 0.4) * 14, y2 - Math.sin(a + 0.4) * 14);
     ctx.closePath(); ctx.fill();
-    ctx.font = '700 ' + Math.round(Math.min(w * 0.024, 20)) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(text, (x1 + x2) / 2, (y1 + y2) / 2 - 10);
+    ctx.font = '700 ' + fs + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, (x1 + x2) / 2 + nx * sida * (fs + 2), (y1 + y2) / 2 + ny * sida * (fs + 2));
   }
-  pil(px - 60, py - 70, tx + 40, h * 0.22, '#5A6B7A', 'koldioxid');
-  pil(tx + 58, h * 0.20, px - 50, py - 84, '#2B6E8C', 'syre');
+  pil(bx - nx * d, by - ny * d, ax - nx * d, ay - ny * d, '#5A6B7A', 'koldioxid', -1);
+  pil(ax + nx * d, ay + ny * d, bx + nx * d, by + ny * d, '#2B6E8C', 'syre', 1);
   if (S.ratt) {
     ctx.strokeStyle = 'rgba(43,110,140,.35)'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(tx + 58, h * 0.20); ctx.lineTo(px - 50, py - 84); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax + nx * d, ay + ny * d); ctx.lineTo(bx + nx * d, by + ny * d); ctx.stroke();
   }
 }
-
 /* ---------- spel ---------- */
 function niva() { return D.nivaer[S.niva]; }
 function uppgift() { return niva().uppgifter[S.i]; }
@@ -268,7 +277,11 @@ function startaBild(tyst) {
   kk.className = '';
   const rad = $('#svar');
   rad.innerHTML = '';
-  u.svar.forEach(function (text, k) {
+  /* every answer list has the right answer first: show them in a shuffled order */
+  const ordning = u.svar.map(function (_, k) { return k; });
+  for (let j = ordning.length - 1; j > 0; j -= 1) { const m = Math.floor(Math.random() * (j + 1)); const t = ordning[j]; ordning[j] = ordning[m]; ordning[m] = t; }
+  ordning.forEach(function (k) {
+    const text = u.svar[k];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'svar';
